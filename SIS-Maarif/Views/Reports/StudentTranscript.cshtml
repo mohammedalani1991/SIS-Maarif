@@ -1,0 +1,143 @@
+@model SIS_Maarif.Services.StudentTranscriptData
+
+@{
+    ViewData["Title"] = "Student Transcript";
+}
+
+<div class="container">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>@ViewData["Title"]</h2>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Select Student</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="StudentTranscript" method="get">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Student</label>
+                                @Html.DropDownList("studentId", (SelectList)ViewBag.Students, "-- Select Student --", new { @class = "form-select" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">&nbsp;</label>
+                                <div>
+                                    <button type="submit" class="btn btn-primary">View Transcript</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null)
+    {
+        var selectedStudentId = ViewBag.Students?.GetType().GetProperty("SelectedValue")?.GetValue(ViewBag.Students);
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <a asp-action="ExportStudentTranscript" asp-route-studentId="@Context.Request.Query["studentId"]" class="btn btn-success">
+                    <i class="bi bi-download"></i> Export to Excel
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4>Academic Transcript</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Student ID:</dt>
+                                    <dd class="col-sm-8">@Model.StudentId</dd>
+
+                                    <dt class="col-sm-4">Full Name:</dt>
+                                    <dd class="col-sm-8">@Model.FullName</dd>
+
+                                    <dt class="col-sm-4">Stage:</dt>
+                                    <dd class="col-sm-8">@Model.Stage</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Email:</dt>
+                                    <dd class="col-sm-8">@Model.Email</dd>
+
+                                    <dt class="col-sm-4">Overall Average:</dt>
+                                    <dd class="col-sm-8">@Model.OverallAverage.ToString("F1")</dd>
+                                </dl>
+                            </div>
+                        </div>
+
+                        @if (Model.Courses != null && Model.Courses.Any())
+                        {
+                            <h5 class="mt-4">Course History</h5>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Course Code</th>
+                                            <th>Course Name</th>
+                                            <th>Academic Year</th>
+                                            <th>Semester</th>
+                                            <th>Semester Work</th>
+                                            <th>Final Exam</th>
+                                            <th>Total</th>
+                                            <th>Grade</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var course in Model.Courses)
+                                        {
+                                            <tr>
+                                                <td>@course.CourseCode</td>
+                                                <td>@course.CourseName</td>
+                                                <td>@course.AcademicYear</td>
+                                                <td>@course.Semester</td>
+                                                <td>@course.SemesterWork.ToString("F1")</td>
+                                                <td>@course.FinalExam.ToString("F1")</td>
+                                                <td>@course.Total.ToString("F1")</td>
+                                                <td>
+                                                    @if (course.Total >= 90) { <span class="badge bg-success">A</span> }
+                                                    else if (course.Total >= 80) { <span class="badge bg-primary">B</span> }
+                                                    else if (course.Total >= 70) { <span class="badge bg-info">C</span> }
+                                                    else if (course.Total >= 60) { <span class="badge bg-warning">D</span> }
+                                                    else if (course.Total >= 50) { <span class="badge bg-secondary">E</span> }
+                                                    else { <span class="badge bg-danger">F</span> }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot class="table-light">
+                                        <tr>
+                                            <th colspan="6">Overall Statistics</th>
+                                            <th>Avg: @Model.OverallAverage.ToString("F1")</th>
+                                            <th></th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                No course enrollments found for this student.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

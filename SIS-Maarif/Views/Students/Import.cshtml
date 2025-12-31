@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "Import Students";
+}
+
+<div class="container">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>@ViewData["Title"]</h2>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>Import Students from Excel</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Import" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Select Excel File</label>
+                            <input type="file" name="file" class="form-control" accept=".xlsx,.xls" required />
+                            <div class="form-text">Please select an Excel file (.xlsx or .xls) containing student data.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-upload"></i> Import Students
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5>Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li>Download the Excel template using the button below</li>
+                        <li>Fill in the student information following the template format</li>
+                        <li>Required columns: Student ID, Full Name, Stage</li>
+                        <li>Optional columns: Email, Phone Number, Date of Birth, Notes</li>
+                        <li>Save the file and upload it using the form above</li>
+                    </ol>
+
+                    <a asp-action="DownloadTemplate" class="btn btn-info">
+                        <i class="bi bi-download"></i> Download Excel Template
+                    </a>
+                </div>
+            </div>
+
+            <div class="alert alert-warning mt-3">
+                <h6>Important Notes:</h6>
+                <ul>
+                    <li>Student IDs must be unique</li>
+                    <li>Stage names must match existing stages in the system</li>
+                    <li>Duplicate student IDs will be skipped</li>
+                    <li>Invalid data rows will be reported after import</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

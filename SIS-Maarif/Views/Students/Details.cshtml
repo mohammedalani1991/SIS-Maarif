@@ -1,0 +1,115 @@
+@model SIS_Maarif.Data.Entities.Student
+
+@{
+    ViewData["Title"] = "Student Details";
+}
+
+<div class="container">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>@ViewData["Title"]</h2>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>@Model.FullName (@Model.StudentId)</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Student ID</dt>
+                        <dd class="col-sm-9">@Model.StudentId</dd>
+
+                        <dt class="col-sm-3">Full Name</dt>
+                        <dd class="col-sm-9">@Model.FullName</dd>
+
+                        <dt class="col-sm-3">Stage</dt>
+                        <dd class="col-sm-9">@Model.Stage?.Name</dd>
+
+                        <dt class="col-sm-3">Email</dt>
+                        <dd class="col-sm-9">@Model.Email</dd>
+
+                        <dt class="col-sm-3">Phone Number</dt>
+                        <dd class="col-sm-9">@Model.PhoneNumber</dd>
+
+                        <dt class="col-sm-3">Date of Birth</dt>
+                        <dd class="col-sm-9">@Model.DateOfBirth?.ToShortDateString()</dd>
+
+                        <dt class="col-sm-3">Enrollment Date</dt>
+                        <dd class="col-sm-9">@Model.EnrollmentDate.ToShortDateString()</dd>
+
+                        <dt class="col-sm-3">Status</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </dd>
+
+                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        {
+                            <dt class="col-sm-3">Notes</dt>
+                            <dd class="col-sm-9">@Model.Notes</dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+
+            @if (Model.Enrollments != null && Model.Enrollments.Any())
+            {
+                <div class="card mt-3">
+                    <div class="card-header bg-secondary text-white">
+                        <h5>Course Enrollments</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Course Code</th>
+                                    <th>Course Name</th>
+                                    <th>Enrollment Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var enrollment in Model.Enrollments)
+                                {
+                                    <tr>
+                                        <td>@enrollment.Course?.Code</td>
+                                        <td>@enrollment.Course?.Name</td>
+                                        <td>@enrollment.EnrollmentDate.ToShortDateString()</td>
+                                        <td>
+                                            @if (enrollment.IsActive)
+                                            {
+                                                <span class="badge bg-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Inactive</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+            <a asp-controller="Enrollments" asp-action="Create" asp-route-studentId="@Model.Id" class="btn btn-primary">Enroll in Course</a>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</div>

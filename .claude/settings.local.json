@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet ef migrations:*)",
+      "Bash(dotnet ef database:*)",
+      "Bash(sqlcmd:*)",
+      "Bash(sc query:*)",
+      "Bash(findstr:*)",
+      "Bash(powershell \"Get-Service | Where-Object {$_DisplayName -like ''*SQL*''} | Select-Object DisplayName, Status\")",
+      "Bash(ls:*)",
+      "Bash(dotnet build:*)"
+    ]
+  }
+}

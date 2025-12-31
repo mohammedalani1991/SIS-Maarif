@@ -1,0 +1,106 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4">Student Information System</h1>
+            <p class="lead">University of Al-Maaref - Iraq</p>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Students</h5>
+                    <p class="card-text display-6">~1,700</p>
+                    <a asp-controller="Students" asp-action="Index" class="btn btn-light btn-sm">Manage Students</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Courses</h5>
+                    <p class="card-text display-6">Manage</p>
+                    <a asp-controller="Courses" asp-action="Index" class="btn btn-light btn-sm">View Courses</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Enrollments</h5>
+                    <p class="card-text display-6">Enroll</p>
+                    <a asp-controller="Enrollments" asp-action="Index" class="btn btn-light btn-sm">Manage Enrollments</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Marks</h5>
+                    <p class="card-text display-6">Enter</p>
+                    <a asp-controller="Marks" asp-action="Index" class="btn btn-light btn-sm">Manage Marks</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Import Data</h6>
+                            <ul class="list-unstyled">
+                                <li><a asp-controller="Students" asp-action="Import">Import Students</a></li>
+                                <li><a asp-controller="Enrollments" asp-action="Import">Import Enrollments</a></li>
+                                <li><a asp-controller="Marks" asp-action="Import">Import Marks</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Reports</h6>
+                            <ul class="list-unstyled">
+                                <li><a asp-controller="Reports" asp-action="StudentTranscript">Student Transcript</a></li>
+                                <li><a asp-controller="Reports" asp-action="CourseGradeSheet">Course Grade Sheet</a></li>
+                                <li><a asp-controller="Reports" asp-action="StageStatistics">Stage Statistics</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Configuration</h6>
+                            <ul class="list-unstyled">
+                                <li><a asp-controller="Courses" asp-action="Create">Add New Course</a></li>
+                                <li><a asp-controller="Students" asp-action="Create">Add New Student</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <h5>System Features</h5>
+                <ul>
+                    <li><strong>Dynamic Mark Components:</strong> Each course can have its own custom mark breakdown</li>
+                    <li><strong>Excel Import/Export:</strong> Bulk operations with course-specific templates</li>
+                    <li><strong>Comprehensive Reports:</strong> Transcripts, grade sheets, and statistics</li>
+                    <li><strong>Simple & Fast:</strong> Designed for quick deployment and easy use</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

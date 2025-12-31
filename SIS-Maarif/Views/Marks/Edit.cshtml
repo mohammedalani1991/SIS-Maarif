@@ -1,0 +1,141 @@
+@model IEnumerable<SIS_Maarif.Data.Entities.Enrollment>
+
+@{
+    ViewData["Title"] = "Edit Marks";
+    var course = ViewBag.Course as SIS_Maarif.Data.Entities.Course;
+    var markComponents = ViewBag.MarkComponents as List<SIS_Maarif.Data.Entities.CourseMarkComponent>;
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>@ViewData["Title"]</h2>
+            <h4>@course?.Name (@course?.Code)</h4>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <a asp-action="Index" asp-route-courseId="@course?.Id" class="btn btn-secondary">Back to Marks List</a>
+            <a asp-action="ExportGradeSheet" asp-route-courseId="@course?.Id" class="btn btn-success">
+                <i class="bi bi-download"></i> Export Grade Sheet
+            </a>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <form asp-action="Edit" asp-route-courseId="@course?.Id" method="post">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    @foreach (var component in markComponents.OrderBy(mc => mc.DisplayOrder))
+                                    {
+                                        <th>
+                                            @component.ComponentType
+                                            <br />
+                                            <small>(Max: @component.MaxMarks)</small>
+                                        </th>
+                                    }
+                                    <th>Total<br /><small>(100)</small></th>
+                                    <th>Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var enrollment in Model)
+                                {
+                                    var totalMarks = enrollment.Marks.Sum(m => m.MarksObtained);
+                                    <tr>
+                                        <td>@enrollment.Student?.StudentId</td>
+                                        <td>@enrollment.Student?.FullName</td>
+                                        @foreach (var component in markComponents.OrderBy(mc => mc.DisplayOrder))
+                                        {
+                                            var mark = enrollment.Marks.FirstOrDefault(m => m.ComponentType == component.ComponentType);
+                                            var inputName = $"{enrollment.Id}_{component.ComponentType}";
+                                            <td>
+                                                <input type="number"
+                                                       name="marks[@inputName]"
+                                                       value="@mark?.MarksObtained"
+                                                       class="form-control form-control-sm"
+                                                       min="0"
+                                                       max="@component.MaxMarks"
+                                                       step="0.1"
+                                                       style="width: 80px;" />
+                                            </td>
+                                        }
+                                        <td class="fw-bold">@totalMarks.ToString("F1")</td>
+                                        <td>
+                                            @if (totalMarks >= 90) { <span class="badge bg-success">A</span> }
+                                            else if (totalMarks >= 80) { <span class="badge bg-primary">B</span> }
+                                            else if (totalMarks >= 70) { <span class="badge bg-info">C</span> }
+                                            else if (totalMarks >= 60) { <span class="badge bg-warning">D</span> }
+                                            else if (totalMarks >= 50) { <span class="badge bg-secondary">E</span> }
+                                            else { <span class="badge bg-danger">F</span> }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-save"></i> Save All Marks
+                    </button>
+                    <a asp-action="Index" asp-route-courseId="@course?.Id" class="btn btn-secondary btn-lg">Cancel</a>
+                </div>
+            </div>
+        </form>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            No students enrolled in this course yet.
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Auto-calculate totals when marks are changed
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', function() {
+                const row = this.closest('tr');
+                const inputs = row.querySelectorAll('input[type="number"]');
+                let total = 0;
+                inputs.forEach(inp => {
+                    const val = parseFloat(inp.value);
+                    if (!isNaN(val)) total += val;
+                });
+
+                const totalCell = row.querySelector('td.fw-bold');
+                if (totalCell) {
+                    totalCell.textContent = total.toFixed(1);
+                }
+
+                // Update grade
+                const gradeCell = totalCell.nextElementSibling;
+                if (gradeCell) {
+                    let gradeBadge = '';
+                    if (total >= 90) gradeBadge = '<span class="badge bg-success">A</span>';
+                    else if (total >= 80) gradeBadge = '<span class="badge bg-primary">B</span>';
+                    else if (total >= 70) gradeBadge = '<span class="badge bg-info">C</span>';
+                    else if (total >= 60) gradeBadge = '<span class="badge bg-warning">D</span>';
+                    else if (total >= 50) gradeBadge = '<span class="badge bg-secondary">E</span>';
+                    else gradeBadge = '<span class="badge bg-danger">F</span>';
+                    gradeCell.innerHTML = gradeBadge;
+                }
+            });
+        });
+    </script>
+}

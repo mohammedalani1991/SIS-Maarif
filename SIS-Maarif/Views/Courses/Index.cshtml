@@ -1,0 +1,107 @@
+@model IEnumerable<SIS_Maarif.Data.Entities.Course>
+
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>@ViewData["Title"]</h2>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Create New Course
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Filter Courses</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Index" method="get">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Semester</label>
+                                @Html.DropDownList("semesterId", (SelectList)ViewBag.Semesters, "All Semesters", new { @class = "form-select" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Stage</label>
+                                @Html.DropDownList("stageId", (SelectList)ViewBag.Stages, "All Stages", new { @class = "form-select" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">&nbsp;</label>
+                                <div>
+                                    <button type="submit" class="btn btn-primary">Filter</button>
+                                    <a asp-action="Index" class="btn btn-secondary">Clear</a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Semester</th>
+                            <th>Stage</th>
+                            <th>Credit Hours</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Code</td>
+                                <td>@item.Name</td>
+                                <td>@item.Semester?.Name (@item.Semester?.AcademicYear?.Name)</td>
+                                <td>@item.Stage?.Name</td>
+                                <td>@item.CreditHours</td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                                    <a asp-action="ConfigureMarks" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Configure Marks</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    No courses found. <a asp-action="Create">Create a new course</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

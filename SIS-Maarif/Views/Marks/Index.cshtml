@@ -1,0 +1,181 @@
+@model IEnumerable<SIS_Maarif.Data.Entities.Enrollment>
+
+@{
+    ViewData["Title"] = "Manage Marks";
+    var selectedCourseId = ViewBag.SelectedCourseId as int?;
+    var markComponents = ViewBag.MarkComponents as List<SIS_Maarif.Data.Entities.CourseMarkComponent>;
+}
+
+<div class="container-fluid">
+    <h2>Manage Marks</h2>
+    <hr />
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <form method="get" class="row g-2">
+                <div class="col-auto">
+                    <label class="col-form-label">Select Course:</label>
+                </div>
+                <div class="col-md-6">
+                    <select name="courseId" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Select a Course --</option>
+                        @foreach (var item in (ViewBag.Courses as SelectList))
+                        {
+                            <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                        }
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-6 text-end">
+            @if (selectedCourseId.HasValue)
+            {
+                <a asp-action="Edit" asp-route-courseId="@selectedCourseId" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Edit Marks
+                </a>
+                <a asp-action="Import" asp-route-courseId="@selectedCourseId" class="btn btn-success">
+                    <i class="bi bi-upload"></i> Import from Excel
+                </a>
+                <a asp-action="DownloadTemplate" asp-route-courseId="@selectedCourseId" class="btn btn-info">
+                    <i class="bi bi-download"></i> Download Template
+                </a>
+                <a asp-action="ExportGradeSheet" asp-route-courseId="@selectedCourseId" class="btn btn-warning">
+                    <i class="bi bi-file-earmark-excel"></i> Export Grade Sheet
+                </a>
+            }
+        </div>
+    </div>
+
+    @if (selectedCourseId.HasValue && Model.Any())
+    {
+        <div class="alert alert-info">
+            <strong>Course:</strong> @Model.First().Course.Name (@Model.First().Course.Code) |
+            <strong>Students Enrolled:</strong> @Model.Count() |
+            <strong>Mark Components:</strong> @(markComponents?.Count ?? 0) enabled
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        @if (markComponents != null)
+                        {
+                            foreach (var component in markComponents)
+                            {
+                                <th class="text-center">
+                                    @component.ComponentType
+                                    <br />
+                                    <small class="text-muted">/ @component.MaxMarks</small>
+                                </th>
+                            }
+                        }
+                        <th class="text-center bg-info">
+                            Semester Work
+                            <br />
+                            <small class="text-muted">/ 50</small>
+                        </th>
+                        <th class="text-center bg-warning">
+                            Total
+                            <br />
+                            <small class="text-muted">/ 100</small>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var enrollment in Model)
+                    {
+                        var semesterWork = enrollment.Marks
+                            .Where(m => m.ComponentType != SIS_Maarif.Data.Enums.MarkComponentType.Final)
+                            .Sum(m => m.MarksObtained);
+
+                        var finalMark = enrollment.Marks
+                            .FirstOrDefault(m => m.ComponentType == SIS_Maarif.Data.Enums.MarkComponentType.Final)?.MarksObtained ?? 0;
+
+                        var total = semesterWork + finalMark;
+
+                        <tr>
+                            <td>@enrollment.Student.StudentId</td>
+                            <td>@enrollment.Student.FullName</td>
+
+                            @if (markComponents != null)
+                            {
+                                foreach (var component in markComponents)
+                                {
+                                    var mark = enrollment.Marks.FirstOrDefault(m => m.ComponentType == component.ComponentType);
+                                    <td class="text-center">
+                                        @if (mark != null)
+                                        {
+                                            <span class="badge bg-primary">@mark.MarksObtained</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                }
+                            }
+
+                            <td class="text-center bg-light">
+                                <strong>@semesterWork.ToString("0.##")</strong>
+                            </td>
+                            <td class="text-center bg-light">
+                                <strong class="@(total >= 50 ? "text-success" : "text-danger")">
+                                    @total.ToString("0.##")
+                                </strong>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <td colspan="2"><strong>Statistics:</strong></td>
+                        @if (markComponents != null)
+                        {
+                            foreach (var component in markComponents)
+                            {
+                                var avg = Model.SelectMany(e => e.Marks)
+                                    .Where(m => m.ComponentType == component.ComponentType)
+                                    .Average(m => (decimal?)m.MarksObtained) ?? 0;
+
+                                <td class="text-center">
+                                    <small>Avg: @avg.ToString("0.##")</small>
+                                </td>
+                            }
+                        }
+                        <td class="text-center">
+                            <small>
+                                Avg: @Model.Select(e => e.Marks
+                                    .Where(m => m.ComponentType != SIS_Maarif.Data.Enums.MarkComponentType.Final)
+                                    .Sum(m => m.MarksObtained))
+                                    .Average().ToString("0.##")
+                            </small>
+                        </td>
+                        <td class="text-center">
+                            <small>
+                                Avg: @Model.Select(e =>
+                                    e.Marks.Where(m => m.ComponentType != SIS_Maarif.Data.Enums.MarkComponentType.Final).Sum(m => m.MarksObtained) +
+                                    (e.Marks.FirstOrDefault(m => m.ComponentType == SIS_Maarif.Data.Enums.MarkComponentType.Final)?.MarksObtained ?? 0))
+                                    .Average().ToString("0.##")
+                            </small>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+    else if (selectedCourseId.HasValue && !Model.Any())
+    {
+        <div class="alert alert-warning">
+            No students are enrolled in this course yet.
+            <a asp-controller="Enrollments" asp-action="Create" asp-route-courseId="@selectedCourseId">Enroll students now</a>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Please select a course to view and manage marks.
+        </div>
+    }
+</div>

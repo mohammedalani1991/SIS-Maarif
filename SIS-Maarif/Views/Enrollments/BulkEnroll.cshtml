@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Bulk Enroll Students";
+}
+
+<div class="container">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>@ViewData["Title"]</h2>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>Enroll All Students from a Stage into a Course</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="BulkEnroll" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Course</label>
+                            @Html.DropDownList("courseId", (SelectList)ViewBag.Courses, "-- Select Course --", new { @class = "form-select" })
+                            <div class="form-text">Select the course you want to enroll students into</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Stage</label>
+                            @Html.DropDownList("stageId", (SelectList)ViewBag.Stages, "-- Select Stage --", new { @class = "form-select" })
+                            <div class="form-text">All active students from this stage will be enrolled</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-people"></i> Enroll All Students
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5>How It Works</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li>Select the course you want to enroll students into</li>
+                        <li>Select the stage (year/level) of students</li>
+                        <li>Click "Enroll All Students"</li>
+                        <li>All active students from the selected stage will be enrolled in the course</li>
+                        <li>Students already enrolled will be skipped automatically</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="alert alert-warning mt-3">
+                <h6>Important Notes:</h6>
+                <ul>
+                    <li>Only active students will be enrolled</li>
+                    <li>Duplicate enrollments will be automatically skipped</li>
+                    <li>You will see a summary of how many students were enrolled</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

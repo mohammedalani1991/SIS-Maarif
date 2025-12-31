@@ -1,0 +1,119 @@
+@model IEnumerable<SIS_Maarif.Data.Entities.Enrollment>
+
+@{
+    ViewData["Title"] = "Enrollments";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>@ViewData["Title"]</h2>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> New Enrollment
+            </a>
+            <a asp-action="BulkEnroll" class="btn btn-success">
+                <i class="bi bi-people"></i> Bulk Enroll
+            </a>
+            <a asp-action="Import" class="btn btn-info">
+                <i class="bi bi-upload"></i> Import Enrollments
+            </a>
+            <a asp-action="DownloadTemplate" class="btn btn-secondary">
+                <i class="bi bi-download"></i> Download Template
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Filter Enrollments</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Index" method="get">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label">Course</label>
+                                @Html.DropDownList("courseId", (SelectList)ViewBag.Courses, "All Courses", new { @class = "form-select" })
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label">Student</label>
+                                @Html.DropDownList("studentId", (SelectList)ViewBag.Students, "All Students", new { @class = "form-select" })
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">&nbsp;</label>
+                                <div>
+                                    <button type="submit" class="btn btn-primary">Filter</button>
+                                    <a asp-action="Index" class="btn btn-secondary">Clear</a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Stage</th>
+                            <th>Course Code</th>
+                            <th>Course Name</th>
+                            <th>Semester</th>
+                            <th>Enrollment Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Student?.StudentId</td>
+                                <td>@item.Student?.FullName</td>
+                                <td>@item.Student?.Stage?.Name</td>
+                                <td>@item.Course?.Code</td>
+                                <td>@item.Course?.Name</td>
+                                <td>@item.Course?.Semester?.Name</td>
+                                <td>@item.EnrollmentDate.ToShortDateString()</td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this enrollment?');">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    No enrollments found. <a asp-action="Create">Create a new enrollment</a> or <a asp-action="BulkEnroll">bulk enroll students</a>.
+                </div>
+            }
+        </div>
+    </div>
+</div>

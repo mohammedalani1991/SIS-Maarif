@@ -1,0 +1,56 @@
+@model SIS_Maarif.Data.Entities.Student
+
+@{
+    ViewData["Title"] = "Delete Student";
+}
+
+<div class="container">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>@ViewData["Title"]</h2>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="alert alert-danger">
+                <h5>Are you sure you want to delete this student?</h5>
+                <p>This action cannot be undone. All associated enrollments and marks will be affected.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5>Student to Delete</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Student ID</dt>
+                        <dd class="col-sm-9">@Model.StudentId</dd>
+
+                        <dt class="col-sm-3">Full Name</dt>
+                        <dd class="col-sm-9">@Model.FullName</dd>
+
+                        <dt class="col-sm-3">Stage</dt>
+                        <dd class="col-sm-9">@Model.Stage?.Name</dd>
+
+                        <dt class="col-sm-3">Email</dt>
+                        <dd class="col-sm-9">@Model.Email</dd>
+
+                        <dt class="col-sm-3">Phone Number</dt>
+                        <dd class="col-sm-9">@Model.PhoneNumber</dd>
+
+                        <dt class="col-sm-3">Enrollment Date</dt>
+                        <dd class="col-sm-9">@Model.EnrollmentDate.ToShortDateString()</dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,104 @@
+@{
+    ViewData["Title"] = "Import Marks";
+}
+
+<div class="container">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>@ViewData["Title"]</h2>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>Import Marks from Excel</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Import" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Select Course</label>
+                            @Html.DropDownList("courseId", (SelectList)ViewBag.Courses, "-- Select Course --", new { @class = "form-select", id = "courseSelect" })
+                            <div class="form-text">Select the course for which you want to import marks</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Select Excel File</label>
+                            <input type="file" name="file" class="form-control" accept=".xlsx,.xls" required />
+                            <div class="form-text">Please select an Excel file (.xlsx or .xls) containing marks data.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-success" id="importBtn" disabled>
+                                <i class="bi bi-upload"></i> Import Marks
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5>Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li>Select the course from the dropdown above</li>
+                        <li>Download the course-specific Excel template using the button below</li>
+                        <li>The template will contain:
+                            <ul>
+                                <li>List of enrolled students</li>
+                                <li>Columns for each enabled mark component</li>
+                                <li>Maximum marks for each component</li>
+                            </ul>
+                        </li>
+                        <li>Fill in the marks for each student and component</li>
+                        <li>Save the file and upload it using the form above</li>
+                    </ol>
+
+                    <button id="downloadTemplateBtn" class="btn btn-info" disabled>
+                        <i class="bi bi-download"></i> Download Excel Template
+                    </button>
+                </div>
+            </div>
+
+            <div class="alert alert-warning mt-3">
+                <h6>Important Notes:</h6>
+                <ul>
+                    <li>You must select a course before downloading the template</li>
+                    <li>Each course has its own template with specific mark components</li>
+                    <li>Marks cannot exceed the maximum for each component</li>
+                    <li>Invalid marks will be reported after import</li>
+                    <li>Existing marks will be updated, new marks will be created</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.getElementById('courseSelect').addEventListener('change', function() {
+            const courseId = this.value;
+            const downloadBtn = document.getElementById('downloadTemplateBtn');
+            const importBtn = document.getElementById('importBtn');
+
+            if (courseId) {
+                downloadBtn.disabled = false;
+                importBtn.disabled = false;
+                downloadBtn.onclick = function() {
+                    window.location.href = '@Url.Action("DownloadTemplate")' + '?courseId=' + courseId;
+                };
+            } else {
+                downloadBtn.disabled = true;
+                importBtn.disabled = true;
+            }
+        });
+    </script>
+}

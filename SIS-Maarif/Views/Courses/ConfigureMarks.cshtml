@@ -1,0 +1,203 @@
+@model SIS_Maarif.Data.Entities.Course
+
+@{
+    ViewData["Title"] = "Configure Mark Components";
+}
+
+<div class="container">
+    <h2>Configure Mark Components</h2>
+    <h4>@Model.Name (@Model.Code)</h4>
+    <hr />
+
+    <div class="alert alert-info">
+        <strong>Important:</strong> Semester work components must total <strong>50 marks</strong>.
+        Final exam is fixed at <strong>50 marks</strong>. Total = <strong>100 marks</strong>.
+    </div>
+
+    <form asp-action="ConfigureMarks" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div class="row">
+            <div class="col-md-8">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Component</th>
+                            <th style="width: 100px">Enabled</th>
+                            <th style="width: 150px">Maximum Marks</th>
+                            <th style="width: 100px">Display Order</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var semesterWorkComponents = Model.MarkComponents
+                                .Where(mc => mc.ComponentType != SIS_Maarif.Data.Enums.MarkComponentType.Final)
+                                .OrderBy(mc => mc.DisplayOrder)
+                                .ToList();
+
+                            for (int i = 0; i < semesterWorkComponents.Count; i++)
+                            {
+                                var component = semesterWorkComponents[i];
+                                <tr>
+                                    <td>
+                                        <strong>@component.ComponentType.ToString()</strong>
+                                        <input type="hidden" name="markComponents[@i].ComponentType" value="@component.ComponentType" />
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="checkbox"
+                                               name="markComponents[@i].IsEnabled"
+                                               value="true"
+                                               @(component.IsEnabled ? "checked" : "")
+                                               class="form-check-input component-enabled" />
+                                        <input type="hidden" name="markComponents[@i].IsEnabled" value="false" />
+                                    </td>
+                                    <td>
+                                        <input type="number"
+                                               name="markComponents[@i].MaxMarks"
+                                               value="@component.MaxMarks"
+                                               class="form-control component-marks"
+                                               min="0"
+                                               max="50"
+                                               step="0.5" />
+                                    </td>
+                                    <td>
+                                        <input type="number"
+                                               name="markComponents[@i].DisplayOrder"
+                                               value="@component.DisplayOrder"
+                                               class="form-control"
+                                               min="1" />
+                                    </td>
+                                </tr>
+                            }
+                        }
+
+                        @{
+                            var finalComponent = Model.MarkComponents
+                                .FirstOrDefault(mc => mc.ComponentType == SIS_Maarif.Data.Enums.MarkComponentType.Final);
+                            var finalIndex = semesterWorkComponents.Count;
+                        }
+
+                        <tr class="table-warning">
+                            <td>
+                                <strong>Final Exam</strong> (Required)
+                                <input type="hidden" name="markComponents[@finalIndex].ComponentType" value="Final" />
+                            </td>
+                            <td class="text-center">
+                                <input type="checkbox"
+                                       name="markComponents[@finalIndex].IsEnabled"
+                                       value="true"
+                                       checked
+                                       disabled
+                                       class="form-check-input" />
+                                <input type="hidden" name="markComponents[@finalIndex].IsEnabled" value="true" />
+                            </td>
+                            <td>
+                                <input type="number"
+                                       name="markComponents[@finalIndex].MaxMarks"
+                                       value="50"
+                                       class="form-control"
+                                       readonly />
+                            </td>
+                            <td>
+                                <input type="number"
+                                       name="markComponents[@finalIndex].DisplayOrder"
+                                       value="@(finalComponent?.DisplayOrder ?? 99)"
+                                       class="form-control"
+                                       readonly />
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-info">
+                            <td><strong>Semester Work Total</strong></td>
+                            <td colspan="2">
+                                <span id="semesterWorkTotal" class="badge bg-primary">0</span> / 50
+                            </td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Grand Total</strong></td>
+                            <td colspan="2">
+                                <span id="grandTotal" class="badge bg-success">50</span> / 100
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5>Mark Entry Preview</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Enabled columns for mark entry:</p>
+                        <ul id="enabledComponentsList" class="list-group">
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mt-3">
+            <button type="submit" class="btn btn-primary">Save Configuration</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Cancel</a>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mt-2"></div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function updateTotals() {
+            let semesterWorkTotal = 0;
+
+            $('.component-marks').each(function() {
+                const row = $(this).closest('tr');
+                const isEnabled = row.find('.component-enabled').is(':checked');
+                const marks = parseFloat($(this).val()) || 0;
+
+                if (isEnabled) {
+                    semesterWorkTotal += marks;
+                }
+            });
+
+            const grandTotal = semesterWorkTotal + 50;
+
+            $('#semesterWorkTotal').text(semesterWorkTotal.toFixed(1));
+            $('#grandTotal').text(grandTotal.toFixed(1));
+
+            // Update validation styling
+            if (semesterWorkTotal === 50) {
+                $('#semesterWorkTotal').removeClass('bg-danger').addClass('bg-success');
+            } else {
+                $('#semesterWorkTotal').removeClass('bg-success').addClass('bg-danger');
+            }
+
+            updateEnabledList();
+        }
+
+        function updateEnabledList() {
+            const list = $('#enabledComponentsList');
+            list.empty();
+
+            $('.component-enabled:checked').each(function() {
+                const row = $(this).closest('tr');
+                const componentName = row.find('strong').first().text();
+                const maxMarks = row.find('.component-marks').val();
+
+                list.append(`<li class="list-group-item">${componentName} <span class="badge bg-primary float-end">${maxMarks}</span></li>`);
+            });
+
+            // Add Final Exam
+            list.append('<li class="list-group-item">Final Exam <span class="badge bg-warning float-end">50</span></li>');
+        }
+
+        $(document).ready(function() {
+            $('.component-enabled, .component-marks').on('change input', updateTotals);
+            updateTotals();
+        });
+    </script>
+}
